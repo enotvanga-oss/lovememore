@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Новым Годом, любимая ❤️</title>
+<style>
+  :root {
+    --emerald-light: #0e6b56;
+    --emerald:       #0c5c4a;
+    --emerald-dark:  #04251d;
+    --emerald-deep:  #02150f;
+    --mint:          #7dd3b8;
+    --mint-bright:   #3ddc97;
+    --gold:          #e8c06a;
+    --cream:         #f5e6c8;
+    --cream-soft:    #ecdcbb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Georgia', serif;
+    background:
+      radial-gradient(ellipse at top, rgba(61, 220, 151, 0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 0%, var(--emerald-light) 0%, var(--emerald) 40%, var(--emerald-dark) 78%, var(--emerald-deep) 100%);
+    background-attachment: fixed;
+    color: var(--cream);
+    min-height: 100vh;
+  }
+
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+    z-index: 50;
+  }
+  .screen.active { display: flex; }
+
+  #intro {
+    z-index: 100;
+    gap: 30px;
+    background: radial-gradient(ellipse at 50% 0%, var(--emerald-light) 0%, var(--emerald) 40%, var(--emerald-dark) 78%, var(--emerald-deep) 100%);
+    transition: opacity 1s ease;
+  }
+  #intro h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 300; letter-spacing: 2px;
+    color: var(--mint);
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.7; }
+    50%      { opacity: 1; }
+  }
+
+  .big-btn {
+    padding: 16px 48px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    letter-spacing: 1px;
+    color: #04251d;
+    background: linear-gradient(180deg, var(--mint-bright), #2aa87a);
+    border: none; border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 40px rgba(61, 220, 151, 0.55);
+    transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
+  }
+  .big-btn:hover:not(:disabled) {
+    transform: scale(1.06);
+    box-shadow: 0 0 60px rgba(61, 220, 151, 0.95);
+  }
+  .big-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(125, 211, 184, 0.4);
+    color: var(--mint);
+    font-family: inherit; font-size: 0.95rem;
+    padding: 8px 18px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 1px;
+  }
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--mint-bright);
+    color: var(--mint-bright);
+    box-shadow: 0 0 18px rgba(61, 220, 151, 0.4);
+  }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* ==== Слайды ==== */
+  #stage { gap: 20px; }
+  #counter {
+    color: var(--mint); letter-spacing: 3px; font-size: 0.9rem;
+    opacity: 0.85; text-transform: uppercase;
+  }
+  #slideBox {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #slideBox.out { opacity: 0; transform: translateY(14px) scale(0.98); }
+  #slideBox.in  { opacity: 1; transform: translateY(0)    scale(1);   }
+
+  #photoWrap {
+    position: relative; display: inline-block;
+    border-radius: 6px; overflow: hidden;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.8),
+      0 0 60px rgba(61, 220, 151, 0.3);
+    background: #0a1f18;
+  }
+  #slideImg { display: block; max-width: 84vw; max-height: 56vh; object-fit: contain; }
+  #scratch {
+    position: absolute; top: 0; left: 0;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  #scratchHint {
+    color: var(--gold); font-size: 0.95rem;
+    letter-spacing: 1px; text-align: center;
+    animation: hintBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes hintBounce {
+    0%, 100% { transform: translateY(0);   opacity: 0.9; }
+    50%      { transform: translateY(-4px); opacity: 1; }
+  }
+  #slideCaption {
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: var(--mint); text-align: center;
+    font-style: italic; letter-spacing: 1px;
+    text-shadow: 0 0 18px rgba(61, 220, 151, 0.45);
+    max-width: 700px; padding: 0 10px;
+    min-height: 1.6em;
+  }
+  #controls {
+    display: flex; align-items: center; gap: 18px;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  /* ==== Карта желаний ==== */
+  #wishmap .wm-inner {
+    max-width: 640px; width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    padding: 10px;
+  }
+  .wm-title {
+    font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+    font-weight: 700; letter-spacing: 1px; text-align: center;
+    background: linear-gradient(180deg, var(--cream), var(--mint), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 20px rgba(61, 220, 151, 0.45));
+  }
+  .wm-sub {
+    text-align: center; color: var(--mint);
+    font-style: italic; font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+    margin-top: -10px; opacity: 0.9;
+    max-width: 460px;
+  }
+  .wish-list {
+    list-style: none; width: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 0; margin: 6px 0;
+  }
+  .wish-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px;
+    background: rgba(4, 37, 29, 0.55);
+    border: 1px solid rgba(125, 211, 184, 0.25);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: clamp(0.95rem, 2.3vw, 1.05rem);
+    color: var(--cream-soft);
+  }
+  .wish-item:hover {
+    border-color: var(--mint-bright);
+    background: rgba(14, 107, 86, 0.55);
+    transform: translateX(4px);
+    box-shadow: 0 0 20px rgba(61, 220, 151, 0.3);
+  }
+  .wish-item.done {
+    background: rgba(61, 220, 151, 0.15);
+    border-color: var(--mint-bright);
+    color: var(--mint-bright);
+  }
+  .wish-item.done .wish-text {
+    text-decoration: line-through; opacity: 0.75;
+  }
+  .wish-check {
+    flex-shrink: 0; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--mint); border-radius: 7px;
+    color: var(--mint); font-size: 1.05rem; font-weight: bold;
+    transition: all 0.25s ease;
+  }
+  .wish-item.done .wish-check {
+    background: var(--mint-bright);
+    color: #04251d;
+    border-color: var(--mint-bright);
+  }
+  .wish-text {
+    line-height: 1.4; flex: 1;
+    outline: none; padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .wish-text:focus {
+    background: rgba(125, 211, 184, 0.15);
+    box-shadow: 0 0 0 2px rgba(125, 211, 184, 0.4);
+  }
+  .wm-actions {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    justify-content: center; align-items: center;
+  }
+  .copy-feedback {
+    color: var(--mint-bright);
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    text-align: center;
+    min-height: 1.2em;
+  }
+  .copy-feedback.show { opacity: 1; }
+
+  /* ==== Колесо ==== */
+  #wheelScreen .wheel-inner {
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 10px; max-width: 700px; width: 100%;
+  }
+  .wheel-title {
+    font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+    font-weight: 700; letter-spacing: 1px; text-align: center;
+    background: linear-gradient(180deg, var(--cream), var(--mint), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 20px rgba(61, 220, 151, 0.45));
+  }
+  .wheel-sub {
+    text-align: center; color: var(--mint);
+    font-style: italic; font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+    margin-top: -10px; opacity: 0.9;
+  }
+  .wheel-wrap { position: relative; display: inline-block; margin: 6px 0; }
+  #wheelCanvas {
+    display: block; border-radius: 50%;
+    box-shadow:
+      0 0 50px rgba(61, 220, 151, 0.45),
+      0 0 0 6px rgba(232, 192, 106, 0.35);
+    background: #04251d;
+  }
+  .wheel-pointer {
+    position: absolute; top: -8px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 34px; color: var(--gold);
+    filter: drop-shadow(0 0 12px rgba(232, 192, 106, 0.9));
+    z-index: 3; line-height: 1; pointer-events: none;
+  }
+  #spinBtn { margin-top: 4px; }
+  .spin-result {
+    display: none;
+    max-width: 520px; width: 100%;
+    text-align: center;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(4, 37, 29, 0.6);
+    border: 1px solid rgba(125, 211, 184, 0.35);
+  }
+  .spin-result.show { display: block; animation: resultPop 0.45s ease; }
+  @keyframes resultPop {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0);    }
+  }
+  .result-badge {
+    display: inline-block; padding: 5px 16px;
+    border-radius: 30px; font-size: 0.8rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 10px; font-weight: 600;
+  }
+  .result-wish { background: rgba(61, 220, 151, 0.25); color: var(--mint-bright); border: 1px solid var(--mint-bright); }
+  .result-comp { background: rgba(232, 192, 106, 0.25); color: var(--gold); border: 1px solid var(--gold); }
+  .result-task { background: rgba(240, 176, 204, 0.25); color: #f0b0cc; border: 1px solid #f0b0cc; }
+  .result-text {
+    color: var(--cream);
+    font-size: clamp(1.05rem, 2.6vw, 1.15rem);
+    line-height: 1.6;
+  }
+  .wheel-actions {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    justify-content: center; align-items: center;
+  }
+
+  /* ==== Финал ==== */
+  #finale { padding: 40px 20px; display: none; }
+  #finale.active { display: block; }
+  #fw {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1; display: block;
+  }
+  .finale-inner {
+    position: relative; z-index: 2;
+    min-height: calc(100vh - 80px);
+    max-width: 720px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 22px; padding: 10px; text-align: center;
+  }
+  .finale-title {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700; letter-spacing: 1px;
+    background: linear-gradient(180deg, var(--cream), var(--mint), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 20px rgba(61, 220, 151, 0.45));
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 18px rgba(61, 220, 151, 0.35)); }
+    50%      { filter: drop-shadow(0 0 35px rgba(61, 220, 151, 0.75)); }
+  }
+  .finale-text {
+    font-size: clamp(1.05rem, 2.4vw, 1.2rem);
+    line-height: 1.9; color: var(--cream-soft);
+  }
+  .finale-text p { margin-bottom: 18px; }
+  .gift-line {
+    font-size: clamp(1.05rem, 2.8vw, 1.3rem);
+    color: var(--gold); font-weight: 600;
+    text-align: center;
+    padding: 14px 24px;
+    border: 2px dashed rgba(232, 192, 106, 0.55);
+    border-radius: 16px;
+    background: rgba(232, 192, 106, 0.08);
+    box-shadow: 0 0 25px rgba(232, 192, 106, 0.25);
+    text-shadow: 0 0 15px rgba(232, 192, 106, 0.6);
+    animation: giftPulse 2.4s ease-in-out infinite;
+    margin: 4px 0;
+  }
+  @keyframes giftPulse {
+    0%, 100% { transform: scale(1);    box-shadow: 0 0 25px rgba(232, 192, 106, 0.25); }
+    50%      { transform: scale(1.03); box-shadow: 0 0 40px rgba(232, 192, 106, 0.55); }
+  }
+  .finale-sign {
+    font-family: 'Segoe Script', 'Brush Script MT', cursive;
+    font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+    color: var(--mint);
+    text-shadow: 0 0 20px rgba(61, 220, 151, 0.5);
+    margin-top: 6px;
+  }
+  .fw-hint {
+    font-size: 0.88rem; color: var(--mint);
+    opacity: 0.7; letter-spacing: 1px;
+    text-align: center; margin-top: -8px;
+  }
+
+  #musicBtn {
+    position: fixed; bottom: 25px; right: 25px;
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: 2px solid rgba(61, 220, 151, 0.6);
+    background: rgba(4, 37, 29, 0.8);
+    backdrop-filter: blur(8px);
+    color: var(--mint-bright);
+    font-size: 1.4rem; cursor: pointer;
+    z-index: 60; display: flex;
+    align-items: center; justify-content: center;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  #musicBtn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 25px rgba(61, 220, 151, 0.75);
+  }
+  #musicBtn.playing { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(61, 220, 151, 0.45); }
+    50%      { box-shadow: 0 0 35px rgba(61, 220, 151, 0.95); }
+  }
+
+  @media (max-width: 600px) {
+    #slideImg { max-height: 50vh; max-width: 90vw; }
+    .big-btn { padding: 14px 36px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<!-- 1. Приветствие -->
+<div id="intro" class="screen active">
+  <h2>Тебе письмо...</h2>
+  <button id="openBtn" class="big-btn">Открыть 💌</button>
+</div>
+
+<!-- 2. Слайды со скретч-картой -->
+<div id="stage" class="screen">
+  <div id="counter">1 / 7</div>
+  <div id="slideBox" class="in">
+    <div id="photoWrap">
+      <img id="slideImg" src="" alt="">
+      <canvas id="scratch"></canvas>
+    </div>
+    <div id="scratchHint">👆 Сотри фото, чтобы увидеть, что там</div>
+    <div id="slideCaption"></div>
+  </div>
+  <div id="controls">
+    <button id="prevBtn" class="nav-btn">‹ Назад</button>
+    <button id="nextBtn" class="big-btn" disabled>Дальше →</button>
+  </div>
+</div>
+
+<!-- 3. Карта желаний -->
+<div id="wishmap" class="screen">
+  <div class="wm-inner">
+    <h2 class="wm-title">🗺 Карта желаний — 2027</h2>
+    <p class="wm-sub">Что мы обязательно осуществим вместе. Клик по галочке — «сбылось», клик по тексту — можно изменить.</p>
+
+    <!-- ✏️ ЗАМЕНИ ЭТИ ПУНКТЫ на то, что хочет ОНА -->
+    <ul class="wish-list" id="wishList">
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🌍 Побывать в новой стране</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🏔 Покорить горы и встретить рассвет</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🌊 Провести неделю у моря</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🚂 Прокатиться на поезде в новое место</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🎨 Научиться чему-то новому вместе</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🐾 Побаловать наших хвостиков чем-то особенным</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">🌟 Провести целый день вместе без телефонов</span></li>
+      <li class="wish-item"><span class="wish-check">☐</span><span class="wish-text">💝 Сделать что-то, чего никогда не делали</span></li>
+    </ul>
+
+    <div class="wm-actions">
+      <button id="addWishBtn" class="nav-btn">➕ Добавить желание</button>
+      <button id="copyWishBtn" class="nav-btn">📋 Скопировать список</button>
+    </div>
+    <div id="copyFeedback" class="copy-feedback"></div>
+
+    <button id="wishNext" class="big-btn">Дальше →</button>
+  </div>
+</div>
+
+<!-- 4. Колесо фортуны -->
+<div id="wheelScreen" class="screen">
+  <div class="wheel-inner">
+    <h2 class="wheel-title">🎡 Колесо фортуны</h2>
+    <p class="wheel-sub">Крути — и узнай, что тебя ждёт</p>
+
+    <div class="wheel-wrap">
+      <div class="wheel-pointer">▼</div>
+      <canvas id="wheelCanvas"></canvas>
+    </div>
+
+    <button id="spinBtn" class="big-btn">Крутить! 🎡</button>
+    <div id="spinResult" class="spin-result"></div>
+
+    <div class="wheel-actions">
+      <button id="wheelBackBtn" class="nav-btn">‹ К карте желаний</button>
+      <button id="wheelNext" class="nav-btn">К финалу 🎆</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Финал -->
+<div id="finale" class="screen">
+  <canvas id="fw"></canvas>
+  <div class="finale-inner">
+    <h1 class="finale-title">С Новым Годом, любимая!</h1>
+    <div class="finale-text">
+      <p>Спасибо, что каждый год рядом со мной становится теплее, а дом — полнее: тобой и нашей четвероногой бандой 🐾</p>
+      <p>Пусть этот год принесёт нам ещё больше смеха, уютных вечеров, маленьких радостей и больших путешествий. А все невзгоды пусть растворяются в снегу за окном.</p>
+      <p>Я тебя очень люблю. С праздником! ❤️</p>
+    </div>
+    <p class="gift-line">🎁 А под ёлкой тебя уже ждёт подарок — беги скорее!</p>
+    <div class="finale-sign">— твой навсегда</div>
+    <button id="fwBtn" class="big-btn">🎆 Запустить салют!</button>
+    <div class="fw-hint">✨ или кликни в любом месте — салют в твою честь ✨</div>
+  </div>
+</div>
+
+<!-- Музыка -->
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" aria-label="Музыка">🔇</button>
+
+<script>
+/* =========================================================
+   СНЕГОПАД
+   ========================================================= */
+const snowCanvas = document.getElementById('snow');
+const snowCtx = snowCanvas.getContext('2d');
+let W = 0, H = 0;
+function resizeSnow() {
+  W = snowCanvas.width = window.innerWidth;
+  H = snowCanvas.height = window.innerHeight;
+}
+resizeSnow();
+window.addEventListener('resize', resizeSnow);
+
+const flakes = Array.from({ length: 130 }, () => ({
+  x: Math.random() * W, y: Math.random() * H,
+  r: Math.random() * 2.5 + 0.8,
+  speed: Math.random() * 1.2 + 0.5,
+  drift: Math.random() * 0.6 - 0.3,
+  op: Math.random() * 0.6 + 0.3
+}));
+
+function drawSnow() {
+  snowCtx.clearRect(0, 0, W, H);
+  for (const f of flakes) {
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${f.op})`;
+    snowCtx.fill();
+    f.y += f.speed;
+    f.x += f.drift + Math.sin(f.y / 60) * 0.3;
+    if (f.y > H) { f.y = -6; f.x = Math.random() * W; }
+    if (f.x > W) f.x = 0;
+    if (f.x < 0) f.x = W;
+  }
+  requestAnimationFrame(drawSnow);
+}
+drawSnow();
+
+/* =========================================================
+   НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
+   ========================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* =========================================================
+   СЛАЙДЫ + СКРЕТЧ
+   ========================================================= */
+const slides = [
+  { src: 'photo1.jpg', caption: 'С этого всё началось ✨' },
+  { src: 'photo2.jpg', caption: 'Ты — моё чудо' },
+  { src: 'photo3.jpg', caption: 'Всегда вместе' },
+  { src: 'pet1.jpg',   caption: 'Корка 🐾' },
+  { src: 'pet2.jpg',   caption: 'Жанчен 🐾' },
+  { src: 'pet3.jpg',   caption: 'Белка 🐾' },
+  { src: 'pet4.jpg',   caption: 'Шипка 🐾' }
+];
+
+let current = 0;
+const scratchState = {};
+let scratchRevealed = false;
+let scratchSetupDone = false;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let lastCheck = 0;
+let allowSwipe = false;
+
+const stage      = document.getElementById('stage');
+const slideBox   = document.getElementById('slideBox');
+const slideImg   = document.getElementById('slideImg');
+const slideCap   = document.getElementById('slideCaption');
+const counter    = document.getElementById('counter');
+const prevBtn    = document.getElementById('prevBtn');
+const nextBtn    = document.getElementById('nextBtn');
+const scratchHint = document.getElementById('scratchHint');
+const scratchCanvas = document.getElementById('scratch');
+const scratchCtx = scratchCanvas.getContext('2d');
+
+function renderSlide(i) {
+  current = i;
+  scratchRevealed = !!scratchState[i];
+  scratchSetupDone = false;
+  isDrawing = false;
+
+  slideImg.src = slides[i].src;
+  slideImg.alt = slides[i].caption;
+  slideCap.textContent = slides[i].caption;
+  counter.textContent = `${i + 1} / ${slides.length}`;
+  prevBtn.disabled = (i === 0);
+  nextBtn.textContent = (i === slides.length - 1) ? 'К карте желаний →' : 'Дальше →';
+
+  if (scratchRevealed) {
+    scratchCanvas.style.display = 'none';
+    scratchHint.style.display = 'none';
+    nextBtn.disabled = false;
+    allowSwipe = true;
+  } else {
+    scratchCanvas.style.display = 'block';
+    scratchHint.style.display = 'block';
+    nextBtn.disabled = true;
+    allowSwipe = false;
+
+    const onLoad = () => {
+      if (scratchSetupDone) return;
+      scratchSetupDone = true;
+      setupScratch();
+    };
+    slideImg.onload = onLoad;
+    if (slideImg.complete && slideImg.naturalWidth > 0) {
+      requestAnimationFrame(onLoad);
+    }
+  }
+}
+
+function setupScratch() {
+  requestAnimationFrame(() => {
+    const w = slideImg.offsetWidth;
+    const h = slideImg.offsetHeight;
+    if (!w || !h) {
+      setTimeout(setupScratch, 100);
+      return;
+    }
+    const dpr = window.devicePixelRatio || 1;
+    scratchCanvas.width = Math.round(w * dpr);
+    scratchCanvas.height = Math.round(h * dpr);
+    scratchCanvas.style.width = w + 'px';
+    scratchCanvas.style.height = h + 'px';
+
+    scratchCtx.setTransform(1, 0, 0, 1, 0, 0);
+    scratchCtx.scale(dpr, dpr);
+    scratchCtx.globalCompositeOperation = 'source-over';
+
+    const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#0e6b56');
+    grad.addColorStop(0.5, '#0c5c4a');
+    grad.addColorStop(1, '#04251d');
+    scratchCtx.fillStyle = grad;
+    scratchCtx.fillRect(0, 0, w, h);
+
+    // Узор «зима»
+    scratchCtx.fillStyle = 'rgba(125, 211, 184, 0.15)';
+    scratchCtx.font = 'bold 22px Georgia';
+    scratchCtx.textAlign = 'center';
+    scratchCtx.textBaseline = 'middle';
+    const rows = Math.floor(h / 60);
+    const cols = Math.floor(w / 80);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        scratchCtx.fillText('❄', c * 80 + 40, r * 60 + 30);
+      }
+    }
+
+    scratchCtx.fillStyle = 'rgba(255, 243, 214, 0.7)';
+    scratchCtx.font = 'italic 14px Georgia';
+    scratchCtx.fillText('сотри, чтобы увидеть', w / 2, h - 18);
+
+    scratchCtx.globalCompositeOperation = 'destination-out';
+  });
+}
+
+function checkScratchPercentage() {
+  const w = scratchCanvas.width;
+  const h = scratchCanvas.height;
+  if (!w || !h) return 0;
+  try {
+    const imageData = scratchCtx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+    const gridSize = 24;
+    let transparent = 0, total = 0;
+    for (let y = 0; y < h; y += gridSize) {
+      for (let x = 0; x < w; x += gridSize) {
+        const idx = (y * w + x) * 4;
+        total++;
+        if (data[idx + 3] < 128) transparent++;
+      }
+    }
+    return total ? transparent / total : 0;
+  } catch (e) { return 0; }
+}
+
+function revealScratch() {
+  if (scratchRevealed) return;
+  scratchRevealed = true;
+  scratchState[current] = true;
+  scratchCanvas.style.display = 'none';
+  scratchHint.style.display = 'none';
+  nextBtn.disabled = false;
+  allowSwipe = true;
+}
+
+function scheduleCheck() {
+  const now = Date.now();
+  if (now - lastCheck < 150) return;
+  lastCheck = now;
+  if (checkScratchPercentage() > 0.55) {
+    revealScratch();
+  }
+}
+
+// Рисование скретч
+function getPos(e) {
+  const rect = scratchCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+scratchCanvas.addEventListener('pointerdown', e => {
+  if (scratchRevealed) return;
+  isDrawing = true;
+  scratchCanvas.setPointerCapture(e.pointerId);
+  const p = getPos(e);
+  lastX = p.x; lastY = p.y;
+  // Точка-касание
+  scratchCtx.globalCompositeOperation = 'destination-out';
+  scratchCtx.beginPath();
+  scratchCtx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+  scratchCtx.fill();
+  scheduleCheck();
+});
+
+scratchCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing || scratchRevealed) return;
+  const p = getPos(e);
+  scratchCtx.globalCompositeOperation = 'destination-out';
+  scratchCtx.lineWidth = 42;
+  scratchCtx.lineCap = 'round';
+  scratchCtx.lineJoin = 'round';
+  scratchCtx.beginPath();
+  scratchCtx.moveTo(lastX, lastY);
+  scratchCtx.lineTo(p.x, p.y);
+  scratchCtx.stroke();
+  lastX = p.x; lastY = p.y;
+  scheduleCheck();
+});
+
+scratchCanvas.addEventListener('pointerup', () => {
+  isDrawing = false;
+  scheduleCheck();
+});
+scratchCanvas.addEventListener('pointercancel', () => { isDrawing = false; });
+
+// Кнопки навигации
+function changeSlide(dir) {
+  if (dir > 0 && current >= slides.length - 1) {
+    showScreen('wishmap');
+    return;
+  }
+  if (dir < 0 && current <= 0) return;
+
+  slideBox.classList.remove('in');
+  slideBox.classList.add('out');
+  setTimeout(() => {
+    renderSlide(current + dir);
+    slideBox.classList.remove('out');
+    slideBox.classList.add('in');
+  }, 300);
+}
+
+prevBtn.addEventListener('click', () => changeSlide(-1));
+nextBtn.addEventListener('click', () => {
+  if (current >= slides.length - 1) {
+    showScreen('wishmap');
+  } else {
+    changeSlide(1);
+  }
+});
+
+// Клавиатура (только на слайдах)
+document.addEventListener('keydown', e => {
+  if (!stage.classList.contains('active')) return;
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if (!nextBtn.disabled) nextBtn.click();
+  }
+  if (e.key === 'ArrowLeft') {
+    if (!prevBtn.disabled) prevBtn.click();
+  }
+});
+
+// Свайпы (только когда разрешено — после reveal)
+let touchStartX = 0;
+stage.addEventListener('touchstart', e => {
+  if (!allowSwipe) return;
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+stage.addEventListener('touchend', e => {
+  if (!allowSwipe) return;
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(diff) > 50) {
+    diff > 0 ? changeSlide(-1) : changeSlide(1);
+  }
+});
+
+/* =========================================================
+   ОТКРЫТИЕ + МУЗЫКА
+   ========================================================= */
+const intro = document.getElementById('intro');
+const music = document.getElementById('music');
+const musicBtn = document.getElementById('musicBtn');
+
+document.getElementById('openBtn').addEventListener('click', () => {
+  intro.classList.add('fade-out');
+  intro.style.transition = 'opacity 0.8s ease';
+  intro.style.opacity = '0';
+  setTimeout(() => {
+    intro.classList.remove('active');
+    intro.style.display = 'none';
+  }, 800);
+
+  showScreen('stage');
+  renderSlide(0);
+
+  music.volume = 0.45;
+  music.play().then(() => {
+    musicBtn.textContent = '🎵';
+    musicBtn.classList.add('playing');
+  }).catch(() => {});
+});
+
+musicBtn.addEventListener('click', () => {
+  if (music.paused) {
+    music.play();
+    musicBtn.textContent = '🎵';
+    musicBtn.classList.add('playing');
+  } else {
+    music.pause();
+    musicBtn.textContent = '🔇';
+    musicBtn.classList.remove('playing');
+  }
+});
+
+/* =========================================================
+   КАРТА ЖЕЛАНИЙ
+   ========================================================= */
+const wishList = document.getElementById('wishList');
+const copyFeedback = document.getElementById('copyFeedback');
+
+function loadWishes() {
+  try {
+    const saved = localStorage.getItem('ny2027_wishes');
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    if (!Array.isArray(data)) return;
+    const items = [...wishList.querySelectorAll('.wish-item')];
+    if (data.length === items.length) {
+      data.forEach((d, i) => {
+        items[i].querySelector('.wish-text').textContent = d.text;
+        items[i].classList.toggle('done', d.done);
+        items[i].querySelector('.wish-check').textContent = d.done ? '☑' : '☐';
+      });
+    }
+  } catch (e) {}
+}
+
+function saveWishes() {
+  try {
+    const data = [...wishList.querySelectorAll('.wish-item')].map(li => ({
+      text: li.querySelector('.wish-text').textContent,
+      done: li.classList.contains('done')
+    }));
+    localStorage.setItem('ny2027_wishes', JSON.stringify(data));
+  } catch (e) {}
+}
+
+// Делаем все тексты редактируемыми
+wishList.querySelectorAll('.wish-text').forEach(t => {
+  t.contentEditable = 'true';
+  t.spellcheck = false;
+});
+
+// Тоггл по клику (кроме текста)
+wishList.addEventListener('click', e => {
+  const li = e.target.closest('.wish-item');
+  if (!li) return;
+  if (e.target.classList.contains('wish-text')) return;
+  li.classList.toggle('done');
+  li.querySelector('.wish-check').textContent = li.classList.contains('done') ? '☑' : '☐';
+  saveWishes();
+});
+
+// Сохранение при редактировании
+wishList.addEventListener('blur', e => {
+  if (e.target.classList && e.target.classList.contains('wish-text')) {
+    saveWishes();
+  }
+}, true);
+
+// Добавить желание
+document.getElementById('addWishBtn').addEventListener('click', () => {
+  const li = document.createElement('li');
+  li.className = 'wish-item';
+  li.innerHTML = '<span class="wish-check">☐</span><span class="wish-text" contenteditable="true" spellcheck="false">✍️ Новое желание — кликни, чтобы изменить</span>';
+  wishList.appendChild(li);
+  saveWishes();
+  li.querySelector('.wish-text').focus();
+});
+
+// Скопировать
+document.getElementById('copyWishBtn').addEventListener('click', () => {
+  const text = [...wishList.querySelectorAll('.wish-item')].map((li, i) => {
+    const check = li.classList.contains('done') ? '✓' : '○';
+    return `${i + 1}. ${check} ${li.querySelector('.wish-text').textContent}`;
+  }).join('\n');
+  const listText = '🎄 Карта желаний — 2027:\n\n' + text;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(listText).then(() => showCopyFeedback('Скопировано! Вставь в мессенджер 💚'))
+      .catch(() => showCopyFeedback('Не удалось скопировать — выдели текст вручную'));
+  } else {
+    showCopyFeedback('Скопируй вручную через выделение');
+  }
+});
+
+function showCopyFeedback(msg) {
+  copyFeedback.textContent = msg;
+  copyFeedback.classList.add('show');
+  setTimeout(() => copyFeedback.classList.remove('show'), 2500);
+}
+
+loadWishes();
+
+document.getElementById('wishNext').addEventListener('click', () => {
+  showScreen('wheelScreen');
+  drawWheel();
+});
+
+/* =========================================================
+   КОЛЕСО ФОРТУНЫ
+   ========================================================= */
+const wheelCanvas = document.getElementById('wheelCanvas');
+const wCtx = wheelCanvas.getContext('2d');
+const spinResult = document.getElementById('spinResult');
+const spinBtn = document.getElementById('spinBtn');
+
+const wheelItems = [
+  { label: 'Комплимент', type: 'comp', text: 'Ты — самое красивое, что со мной случилось. И это не просто слова — это факт!' },
+  { label: 'Желание',    type: 'wish', text: 'Загадай желание — и оно обязательно сбудется в новом году ✨' },
+  { label: 'Задание',    type: 'task', text: 'Обними меня и не отпускай 30 секунд — это моё задание тебе 💚' },
+  { label: 'Комплимент', type: 'comp', text: 'У тебя самая тёплая улыбка на свете. Когда ты улыбаешься — у меня всё внутри светлеет.' },
+  { label: 'Желание',    type: 'wish', text: 'Пусть этот год подарит нам ещё одну совместную поездку — куда захочешь ты.' },
+  { label: 'Задание',    type: 'task', text: 'Расскажи мне три вещи, за которые ты благодарна этому году 🌟' },
+  { label: 'Комплимент', type: 'comp', text: 'Ты — мой дом. Куда бы я ни пошёл, я всегда иду к тебе.' },
+  { label: 'Задание',    type: 'task', text: 'Потанцуй со мной прямо сейчас — даже если нет музыки (или наша музыка уже играет 🎵)' }
+];
+
+const N = wheelItems.length;
+const sectorAngle = (Math.PI * 2) / N;
+let currentRotation = 0;
+let spinning = false;
+
+function drawWheel() {
+  const size = Math.min(400, window.innerWidth - 80);
+  const dpr = window.devicePixelRatio || 1;
+  wheelCanvas.width = Math.round(size * dpr);
+  wheelCanvas.height = Math.round(size * dpr);
+  wheelCanvas.style.width = size + 'px';
+  wheelCanvas.style.height = size + 'px';
+
+  wCtx.setTransform(1, 0, 0, 1, 0, 0);
+  wCtx.scale(dpr, dpr);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size / 2 - 4;
+
+  for (let i = 0; i < N; i++) {
+    const start = i * sectorAngle + currentRotation;
+    const end = (i + 1) * sectorAngle + currentRotation;
+
+    wCtx.beginPath();
+    wCtx.moveTo(cx, cy);
+    wCtx.arc(cx, cy, R, start, end);
+    wCtx.closePath();
+
+    const type = wheelItems[i].type;
+    let color;
+    if (type === 'wish') color = '#0c5c4a';
+    else if (type === 'comp') color = '#8a6d28';
+    else color = '#7d3557';
+    wCtx.fillStyle = color;
+    wCtx.fill();
+
+    wCtx.strokeStyle = 'rgba(255, 243, 214, 0.4)';
+    wCtx.lineWidth = 1.5;
+    wCtx.stroke();
+
+    // Текст сектора
+    wCtx.save();
+    wCtx.translate(cx, cy);
+    wCtx.rotate(start + sectorAngle / 2);
+    wCtx.textAlign = 'right';
+    wCtx.textBaseline = 'middle';
+    wCtx.fillStyle = '#fff3d6';
+    const fs = Math.max(11, Math.round(size / 26));
+    wCtx.font = `bold ${fs}px Georgia`;
+    wCtx.fillText(wheelItems[i].label, R - 18, 0);
+    wCtx.restore();
+  }
+
+  // Центральный кружок
+  wCtx.beginPath();
+  wCtx.arc(cx, cy, 26, 0, Math.PI * 2);
+  wCtx.fillStyle = '#04251d';
+  wCtx.fill();
+  wCtx.strokeStyle = '#e8c06a';
+  wCtx.lineWidth = 3;
+  wCtx.stroke();
+
+  // Тексты «WOW» в центре
+  wCtx.fillStyle = '#e8c06a';
+  wCtx.font = 'bold 14px Georgia';
+  wCtx.textAlign = 'center';
+  wCtx.textBaseline = 'middle';
+  wCtx.fillText('WOW', cx, cy);
+}
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  spinBtn.disabled = true;
+  spinResult.classList.remove('show');
+
+  const spinDuration = 4200;
+  const startRotation = currentRotation;
+  // Крутимся на 5–8 полных оборотов + случайный угол
+  const fullTurns = 5 + Math.random() * 3;
+  const targetRotation = startRotation + Math.PI * 2 * fullTurns;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / spinDuration, 1);
+    // ease-out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    currentRotation = startRotation + (targetRotation - startRotation) * eased;
+    drawWheel();
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      spinBtn.disabled = false;
+      showSpinResult();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showSpinResult() {
+  // Сектор под указателем (стрелка сверху = угол -π/2)
+  let angle = -Math.PI / 2 - currentRotation;
+  angle = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const idx = Math.floor(angle / sectorAngle) % N;
+  const item = wheelItems[idx];
+
+  let badgeClass = '';
+  let badgeText = '';
+  if (item.type === 'wish') { badgeClass = 'result-wish'; badgeText = 'Желание'; }
+  else if (item.type === 'comp') { badgeClass = 'result-comp'; badgeText = 'Комплимент'; }
+  else { badgeClass = 'result-task'; badgeText = 'Задание'; }
+
+  spinResult.innerHTML = `
+    <div class="result-badge ${badgeClass}">${badgeText}</div>
+    <div class="result-text">${item.text}</div>
+  `;
+  spinResult.classList.add('show');
+}
+
+spinBtn.addEventListener('click', spinWheel);
+
+document.getElementById('wheelBackBtn').addEventListener('click', () => {
+  showScreen('wishmap');
+});
+
+document.getElementById('wheelNext').addEventListener('click', () => {
+  showScreen('finale');
+  startFireworks();
+});
+
+/* =========================================================
+   САЛЮТ
+   ========================================================= */
+const fwCanvas = document.getElementById('fw');
+const fwCtx = fwCanvas.getContext('2d');
+const fwParticles = [];
+let fwW = 0, fwH = 0, fwActive = false;
+
+function resizeFw() {
+  fwW = fwCanvas.width = window.innerWidth;
+  fwH = fwCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', () => {
+  resizeFw();
+  if (fwActive) drawWheel(); // небольшая страховка
+});
+
+function pickColor() {
+  const colors = ['#3ddc97', '#7dd3b8', '#e8c06a', '#fff3d6', '#a8e6cf',
+                  '#ffd93d', '#ff6b9d', '#6ee7b7', '#ffffff'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function explode(x, y) {
+  const c1 = pickColor();
+  const c2 = pickColor();
+  const count = 55 + Math.floor(Math.random() * 35);
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.18;
+    const speed = 2 + Math.random() * 4.5;
+    fwParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: Math.random() > 0.5 ? c1 : c2,
+      life: 70 + Math.random() * 30,
+      maxLife: 100,
+      size: 1.5 + Math.random() * 2.2
+    });
+  }
+}
+
+function animateFw() {
+  if (!fwActive) return;
+  fwCtx.clearRect(0, 0, fwW, fwH);
+  for (let i = fwParticles.length - 1; i >= 0; i--) {
+    const p = fwParticles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.06;
+    p.vx *= 0.985; p.vy *= 0.985;
+    p.life--;
+    const alpha = Math.max(0, p.life / p.maxLife);
+    fwCtx.globalAlpha = alpha;
+    fwCtx.fillStyle = p.color;
+    fwCtx.beginPath();
+    fwCtx.arc(p.x, p.y, Math.max(0.2, p.size * alpha), 0, Math.PI * 2);
+    fwCtx.fill();
+    if (p.life <= 0) fwParticles.splice(i, 1);
+  }
+  fwCtx.globalAlpha = 1;
+  requestAnimationFrame(animateFw);
+}
+
+function startFireworks() {
+  if (fwActive) return;
+  resizeFw();
+  fwActive = true;
+  animateFw();
+
+  // Первый залп
+  setTimeout(() => {
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        explode(fwW * (0.2 + Math.random() * 0.6), fwH * (0.15 + Math.random() * 0.35));
+      }, i * 350);
+    }
+  }, 200);
+
+  // Авто
+  setInterval(() => {
+    if (Math.random() > 0.35) {
+      explode(fwW * (0.15 + Math.random() * 0.7), fwH * (0.1 + Math.random() * 0.4));
+    }
+  }, 1000);
+}
+
+const finale = document.getElementById('finale');
+finale.addEventListener('click', e => {
+  if (e.target.closest('button')) return;
+  if (!fwActive) return;
+  explode(e.clientX, e.clientY);
+});
+
+document.getElementById('fwBtn').addEventListener('click', () => {
+  if (!fwActive) return;
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      explode(fwW * (0.15 + Math.random() * 0.7), fwH * (0.1 + Math.random() * 0.4));
+    }, i * 130);
+  }
+});
+</script>
+</body>
+</html>
